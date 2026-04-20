@@ -1,0 +1,821 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `bc42012c-4068-4e55-88ae-10ec6441259b`  
+> - **Started:** 4/20/2026, 7:09:34 AM  
+> - **Duration:** 2m 20s  
+> - **Exported:** 4/20/2026, 7:11:54 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_bb372a08.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_bb372a08.txt.**
+
+/tmp/prompt_bb372a08.txt
+
+<details>
+<summary>63 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/jinja
+7. - Local repo: /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo  (read & edit files here)
+8. - Docker container: bugbash-f20a3617  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Variables vanish from error tracebacks after upgrading
+12. 
+13. After upgrading Jinja2, I'm noticing that some template variables are no longer showing up in error tracebacks when an exception occurs inside a `for` loop or other block-level scope.
+14. 
+15. For example, I have a template that defines a variable before a loop, and when an error happens inside the loop, that variable just isn't shown in the traceback's local variables anymore. It used to be there in the previous version.
+16. 
+17. Here's roughly what I'm doing:
+18. 
+19. ```
+20. {% set items = get_items() %}
+21. {% set title = 'My Page' %}
+22. {% for item in items %}
+23.   {{ item.nonexistent_thing }}
+24. {% endfor %}
+25. ```
+26. 
+27. When the error fires inside the loop, the traceback used to show `title` in the variables section. Now it's just gone. Only variables that are actively being used inside the loop scope itself appear.
+28. 
+29. This makes debugging really painful because I rely on seeing the full variable context when something goes wrong in production. My logging middleware captures the exception and the local variables attached to it, and now half the context is missing.
+30. 
+31. I'm not sure what changed - maybe something about how the template engine handles variable scoping was updated? Or possibly something related to how the debug/error reporting layer captures the state? I also upgraded MarkupSafe at the same time so I wonder if that's related somehow.
+32. 
+33. Running Python 3.12 on Ubuntu 22.04. This happens with both `render()` and `generate()` methods.
+34. 
+35. It seems like variables that are defined at an outer scope level but get reassigned or cleared by the time execution enters an inner scope just disappear from the debug output entirely, instead of showing the value from the outer scope.
+36. 
+37. ## Setup (if needed)
+38. ```bash
+39. docker exec bugbash-f20a3617 bash -c "cd /repo && pip install -e ."
+40. ```
+41. 
+42. ## Testing
+43. Files are bind-mounted — edits in /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo are immediately visible
+44. in the container. No sync step is needed.
+45. ```bash
+46. docker exec bugbash-f20a3617 bash -c "cd /repo && python3 -m pytest tests/test_debug.py::TestDebug::test_local_extraction -xvs"
+47. ```
+48. 
+49. ## Workflow
+50. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo.
+51.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+52. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+53. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo.
+54. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+55.    docker exec bugbash-f20a3617 bash -c "cd /repo && python3 -m pytest tests/test_debug.py::TestDebug::test_local_extraction -xvs"
+56. 5. **Iterate** until all tests pass.
+57. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo && git diff` to output the final patch.
+58. 
+59. IMPORTANT:
+60. - Only modify files necessary to fix the bug.
+61. - Do NOT refactor or change unrelated code.
+62. - Ensure ALL existing tests still pass.
+63.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo/src.**
+
+/tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo/src
+
+```
+jinja2
+```
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo/src/jinja2.**
+
+/tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo/src/jinja2
+
+<details>
+<summary>26 lines</summary>
+
+```
+__init__.py
+_identifier.py
+async_utils.py
+bccache.py
+compiler.py
+constants.py
+debug.py
+defaults.py
+environment.py
+exceptions.py
+ext.py
+filters.py
+idtracking.py
+lexer.py
+loaders.py
+meta.py
+nativetypes.py
+nodes.py
+optimizer.py
+parser.py
+py.typed
+runtime.py
+sandbox.py
+tests.py
+utils.py
+visitor.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo/src/jinja2/debug.py.**
+
+/tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo/src/jinja2/debug.py
+
+<details>
+<summary>218 lines</summary>
+
+```
+1. import sys
+2. import typing as t
+3. from types import CodeType
+4. from types import TracebackType
+5. 
+6. from .exceptions import TemplateSyntaxError
+7. from .utils import internal_code
+8. from .utils import missing
+9. 
+10. if t.TYPE_CHECKING:
+11.     from .runtime import Context
+12. 
+13. 
+14. def _enrich_exception_context(
+15.     exc_value: BaseException, tb: TracebackType | None
+16. ) -> None:
+17.     """Attach template variable context to the exception if it supports
+18.     the ``template_debug_context`` attribute. This captures the template
+19.     variables that were in scope when the error occurred, which is useful
+20.     for logging and diagnostic tools.
+21. 
+22.     :param exc_value: The exception being processed.
+23.     :param tb: The traceback frame from which to extract template locals.
+24.     """
+25.     from .exceptions import TemplateRuntimeError
+26. 
+27.     if not isinstance(exc_value, TemplateRuntimeError):
+28.         return
+29.     if exc_value.template_debug_context is not None:
+30.         return
+31.     if tb is None:
+32.         return
+33. 
+34.     template_locals = get_template_locals(tb.tb_frame.f_locals)
+35.     if template_locals:
+36.         exc_value.template_debug_context = template_locals
+37. 
+38. 
+39. def rewrite_traceback_stack(source: str | None = None) -> BaseException:
+40.     """Rewrite the current exception to replace any tracebacks from
+41.     within compiled template code with tracebacks that look like they
+42.     came from the template source.
+43. 
+44.     This must be called within an ``except`` block.
+45. 
+46.     :param source: For ``TemplateSyntaxError``, the original source if
+47.         known.
+48.     :return: The original exception with the rewritten traceback.
+49.     """
+50.     _, exc_value, tb = sys.exc_info()
+51.     exc_value = t.cast(BaseException, exc_value)
+52.     tb = t.cast(TracebackType, tb)
+53. 
+54.     if isinstance(exc_value, TemplateSyntaxError) and not exc_value.translated:
+55.         exc_value.translated = True
+56.         exc_value.source = source
+57.         # Remove the old traceback, otherwise the frames from the
+58.         # compiler still show up.
+59.         exc_value.with_traceback(None)
+60.         # Outside of runtime, so the frame isn't executing template
+61.         # code, but it still needs to point at the template.
+62.         tb = fake_traceback(
+63.             exc_value, None, exc_value.filename or "<unknown>", exc_value.lineno
+64.         )
+65.     else:
+66.         # Skip the frame for the render function.
+67.         tb = tb.tb_next
+68. 
+69.     stack = []
+70. 
+71.     # Build the stack of traceback object, replacing any in template
+72.     # code with the source file and line information.
+73.     while tb is not None:
+74.         # Skip frames decorated with @internalcode. These are internal
+75.         # calls that aren't useful in template debugging output.
+76.         if tb.tb_frame.f_code in internal_code:
+77.             tb = tb.tb_next
+78.             continue
+79. 
+80.         template = tb.tb_frame.f_globals.get("__jinja_template__")
+81. 
+82.         if template is not None:
+83.             # Capture template context from the first template frame
+84.             # for diagnostic enrichment.
+85.             _enrich_exception_context(exc_value, tb)
+86.             lineno = template.get_corresponding_lineno(tb.tb_lineno)
+87.             fake_tb = fake_traceback(exc_value, tb, template.filename, lineno)
+88.             stack.append(fake_tb)
+89.         else:
+90.             stack.append(tb)
+91. 
+92.         tb = tb.tb_next
+93. 
+94.     tb_next = None
+95. 
+96.     # Assign tb_next in reverse to avoid circular references.
+97.     for tb in reversed(stack):
+98.         tb.tb_next = tb_next
+99.         tb_next = tb
+100. 
+101.     return exc_value.with_traceback(tb_next)
+102. 
+103. 
+104. def fake_traceback(  # type: ignore
+105.     exc_value: BaseException, tb: TracebackType | None, filename: str, lineno: int
+106. ) -> TracebackType:
+107.     """Produce a new traceback object that looks like it came from the
+108.     template source instead of the compiled code. The filename, line
+109.     number, and location name will point to the template, and the local
+110.     variables will be the current template context.
+111. 
+112.     :param exc_value: The original exception to be re-raised to create
+113.         the new traceback.
+114.     :param tb: The original traceback to get the local variables and
+115.         code info from.
+116.     :param filename: The template filename.
+117.     :param lineno: The line number in the template source.
+118.     """
+119.     if tb is not None:
+120.         # Replace the real locals with the context that would be
+121.         # available at that point in the template.
+122.         locals = get_template_locals(tb.tb_frame.f_locals)
+123.         locals.pop("__jinja_exception__", None)
+124.     else:
+125.         locals = {}
+126. 
+127.     globals = {
+128.         "__name__": filename,
+129.         "__file__": filename,
+130.         "__jinja_exception__": exc_value,
+131.     }
+132.     # Raise an exception at the correct line number.
+133.     code: CodeType = compile(
+134.         "\n" * (lineno - 1) + "raise __jinja_exception__", filename, "exec"
+135.     )
+136. 
+137.     # Build a new code object that points to the template file and
+138.     # replaces the location with a block name or macro name.
+139.     location = _get_frame_location(
+140.         tb.tb_frame.f_code.co_name if tb is not None else None
+141.     )
+142. 
+143.     code = code.replace(co_name=location)
+144. 
+145.     # Execute the new code, which is guaranteed to raise, and return
+146.     # the new traceback without this frame.
+147.     try:
+148.         exec(code, globals, locals)
+149.     except BaseException:
+150.         return sys.exc_info()[2].tb_next  # type: ignore
+151. 
+152. 
+153. def _get_frame_location(function_name: str | None) -> str:
+154.     """Determine a human-readable location description from the compiled
+155.     template function name. The compiler uses naming conventions to
+156.     distinguish between top-level code, blocks, and macros.
+157. 
+158.     :param function_name: The ``co_name`` from the compiled template
+159.         code object, or ``None`` if no traceback frame is available.
+160.     """
+161.     if function_name is None:
+162.         return "template"
+163. 
+164.     if function_name == "root":
+165.         return "top-level template code"
+166. 
+167.     if function_name.startswith("block_"):
+168.         return f"block {function_name[6:]!r}"
+169. 
+170.     if function_name == "macro":
+171.         return "macro code"
+172. 
+173.     return "template"
+174. 
+175. 
+176. def get_template_locals(real_locals: t.Mapping[str, t.Any]) -> dict[str, t.Any]:
+177.     """Based on the runtime locals, get the context that would be
+178.     available at that point in the template.
+179.     """
+180.     # Start with the current template context.
+181.     ctx: Context | None = real_locals.get("context")
+182. 
+183.     if ctx is not None:
+184.         data: dict[str, t.Any] = ctx.get_all().copy()
+185.     else:
+186.         data = {}
+187. 
+188.     # Might be in a derived context that only sets local variables
+189.     # rather than pushing a context. Local variables follow the scheme
+190.     # l_depth_name. Find the highest-depth local that has a value for
+191.     # each name.
+192.     local_overrides: dict[str, tuple[int, t.Any]] = {}
+193. 
+194.     for name, value in real_locals.items():
+195.         if not name.startswith("l_"):
+196.             # Not a template variable.
+197.             continue
+198. 
+199.         try:
+200.             _, depth_str, name = name.split("_", 2)
+201.             depth = int(depth_str)
+202.         except ValueError:
+203.             continue
+204. 
+205.         cur_depth = local_overrides.get(name, (-1,))[0]
+206. 
+207.         if cur_depth < depth:
+208.             local_overrides[name] = (depth, value)
+209. 
+210.     # Modify the context with any derived context.
+211.     for name, (_, value) in local_overrides.items():
+212.         if value is missing:
+213.             data.pop(name, None)
+214.         else:
+215.             data[name] = value
+216. 
+217.     return data
+218.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### 💬 Copilot
+
+Let me look at the git history for the debug.py file to understand what changed:
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `bash`
+
+**Check git history for debug.py**
+
+$ cd /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo && git log --oneline -10 -- src/jinja2/debug.py
+
+```
+72a9eed Initial commit
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `bash`
+
+**Check overall git history**
+
+$ cd /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo && git log --oneline -5
+
+```
+1198b2c (HEAD -> main) Buggy baseline (mutation applied)
+72a9eed Initial commit
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 58s</sub>
+
+### ✅ `bash`
+
+**See what changed in the buggy commit**
+
+$ cd /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo && git diff 72a9eed 1198b2c -- src/jinja2/debug.py
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### ✅ `bash`
+
+**See what files changed in buggy commit**
+
+$ cd /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo && git diff 72a9eed 1198b2c --stat
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### ✅ `bash`
+
+**Show the buggy commit details**
+
+$ cd /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo && git show 1198b2c --stat
+
+<details>
+<summary>5 lines</summary>
+
+```
+commit 1198b2cbc15e08513a51d24314aa92e953b1afbc (HEAD -> main)
+Author: Copilot CLI <copilot-cli@github.com>
+Date:   Mon Apr 20 07:09:14 2026 +0000
+
+    Buggy baseline (mutation applied)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `bash`
+
+**Full diff between commits**
+
+$ cd /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo && git diff 72a9eed 1198b2c
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### ✅ `bash`
+
+**Show initial commit**
+
+$ cd /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo && git show 72a9eed --stat | head -30
+
+<details>
+<summary>29 lines</summary>
+
+```
+commit 72a9eedc7406c9789de7f7b86a38dda5aa426ce4
+Author: Copilot CLI <copilot-cli@github.com>
+Date:   Mon Apr 20 07:09:14 2026 +0000
+
+    Initial commit
+
+ .devcontainer/devcontainer.json                  |   17 +
+ .devcontainer/on-create-command.sh               |   17 +
+ .editorconfig                                    |   13 +
+ .github/copilot-instructions.md                  |   11 +
+ .gitignore                                       |    8 +
+ .pre-commit-config.yaml                          |   18 +
+ .readthedocs.yaml                                |   10 +
+ CHANGES.rst                                      | 1072 ++++++++++++
+ LICENSE.txt                                      |   28 +
+ README.md                                        |   59 +
+ case_metadata.json                               |  944 ++++++++++
+ docs/Makefile                                    |   19 +
+ docs/_static/jinja-icon.svg                      |   11 +
+ docs/_static/jinja-logo.svg                      |   11 +
+ docs/_static/jinja-name.svg                      |   19 +
+ docs/api.rst                                     |  919 ++++++++++
+ docs/changes.rst                                 |    4 +
+ docs/conf.py                                     |   55 +
+ docs/examples/cache_extension.py                 |   54 +
+ docs/examples/inline_gettext_extension.py        |   71 +
+ docs/extensions.rst                              |  427 +++++
+ docs/faq.rst                                     |   77 +
+ docs/index.rst                                   |   29 +
+ docs/integration.rst                             |   94 +
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 37s</sub>
+
+### 💬 Copilot
+
+Now I understand the issue. Let me look at how the `get_template_locals` function handles scoping. The bug is in how it selects the value when a variable exists at multiple scope depths. Let me first run the failing test to confirm:
+
+---
+
+<sub>⏱️ 1m 38s</sub>
+
+### ✅ `bash`
+
+**Run failing test**
+
+$ docker exec bugbash-f20a3617 bash -c "cd /repo && python3 -m pytest tests/test_debug.py::TestDebug::test_local_extraction -xvs 2>&1 | tail -40"
+
+<details>
+<summary>35 lines</summary>
+
+```
+collecting ... collected 1 item
+
+tests/test_debug.py::TestDebug::test_local_extraction FAILED
+
+=================================== FAILURES ===================================
+_______________________ TestDebug.test_local_extraction ________________________
+
+self = <test_debug.TestDebug object at 0x701862fc9510>
+
+    def test_local_extraction(self):
+        from jinja2.debug import get_template_locals
+        from jinja2.runtime import missing
+    
+        locals = get_template_locals(
+            {
+                "l_0_foo": 42,
+                "l_1_foo": 23,
+                "l_2_foo": 13,
+                "l_0_bar": 99,
+                "l_1_bar": missing,
+                "l_0_baz": missing,
+            }
+        )
+>       assert locals == {"foo": 13, "bar": 99}
+E       AssertionError: assert {'foo': 13} == {'bar': 99, 'foo': 13}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'bar': 99}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests/test_debug.py:113: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_debug.py::TestDebug::test_local_extraction - AssertionError...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.05s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 55s</sub>
+
+### 💬 Copilot
+
+Now I understand the bug. In `get_template_locals`, when a variable has `missing` at the highest depth (e.g., `l_1_bar = missing`), it incorrectly removes the variable entirely. But there's a valid value at a lower depth (`l_0_bar = 99`) that should be used instead.
+
+The fix: track all depths for each variable, and use the highest depth with a non-`missing` value. Only pop the variable if ALL depths have `missing`.
+
+---
+
+<sub>⏱️ 1m 55s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo/src/jinja2/debug.py.**
+
+/tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo/src/jinja2/debug.py
+
+```
+File /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo/src/jinja2/debug.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 59s</sub>
+
+### 💬 Copilot
+
+Now let me run the test to verify:
+
+---
+
+<sub>⏱️ 2m 0s</sub>
+
+### ✅ `bash`
+
+**Run test after fix**
+
+$ docker exec bugbash-f20a3617 bash -c "cd /repo && python3 -m pytest tests/test_debug.py::TestDebug::test_local_extraction -xvs 2>&1 | tail -15"
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.9.0, timeout-2.4.0
+collecting ... collected 1 item
+
+tests/test_debug.py::TestDebug::test_local_extraction PASSED
+
+============================== 1 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 4s</sub>
+
+### 💬 Copilot
+
+Test passes. Let me also run the full debug test suite to make sure nothing else breaks:
+
+---
+
+<sub>⏱️ 2m 5s</sub>
+
+### ✅ `bash`
+
+**Run full debug test suite**
+
+$ docker exec bugbash-f20a3617 bash -c "cd /repo && python3 -m pytest tests/test_debug.py -xvs 2>&1 | tail -20"
+
+<details>
+<summary>16 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.9.0, timeout-2.4.0
+collecting ... collected 7 items
+
+tests/test_debug.py::TestDebug::test_runtime_error PASSED
+tests/test_debug.py::TestDebug::test_syntax_error PASSED
+tests/test_debug.py::TestDebug::test_regular_syntax_error PASSED
+tests/test_debug.py::TestDebug::test_pickleable_syntax_error PASSED
+tests/test_debug.py::TestDebug::test_include_syntax_error_source PASSED
+tests/test_debug.py::TestDebug::test_local_extraction PASSED
+tests/test_debug.py::TestDebug::test_get_corresponding_lineno_traceback PASSED
+
+============================== 7 passed in 0.04s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 9s</sub>
+
+### 💬 Copilot
+
+All 7 tests pass. Let me show the final diff:
+
+---
+
+<sub>⏱️ 2m 10s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-opus-4.6_hi5i642p/repo && git diff
+
+<details>
+<summary>42 lines</summary>
+
+```diff
+diff --git a/src/jinja2/debug.py b/src/jinja2/debug.py
+index 96b5b03..0242f30 100644
+--- a/src/jinja2/debug.py
++++ b/src/jinja2/debug.py
+@@ -189,7 +189,7 @@ def get_template_locals(real_locals: t.Mapping[str, t.Any]) -> dict[str, t.Any]:
+     # rather than pushing a context. Local variables follow the scheme
+     # l_depth_name. Find the highest-depth local that has a value for
+     # each name.
+-    local_overrides: dict[str, tuple[int, t.Any]] = {}
++    local_overrides: dict[str, list[tuple[int, t.Any]]] = {}
+ 
+     for name, value in real_locals.items():
+         if not name.startswith("l_"):
+@@ -202,16 +202,20 @@ def get_template_locals(real_locals: t.Mapping[str, t.Any]) -> dict[str, t.Any]:
+         except ValueError:
+             continue
+ 
+-        cur_depth = local_overrides.get(name, (-1,))[0]
+-
+-        if cur_depth < depth:
+-            local_overrides[name] = (depth, value)
+-
+-    # Modify the context with any derived context.
+-    for name, (_, value) in local_overrides.items():
+-        if value is missing:
++        local_overrides.setdefault(name, []).append((depth, value))
++
++    # Modify the context with any derived context. For each variable,
++    # use the highest-depth value that is not missing. Only remove the
++    # variable if all depths have missing.
++    for name, entries in local_overrides.items():
++        entries.sort(key=lambda e: e[0], reverse=True)
++        found = False
++        for _, value in entries:
++            if value is not missing:
++                data[name] = value
++                found = True
++                break
++        if not found:
+             data.pop(name, None)
+-        else:
+-            data[name] = value
+ 
+     return data
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 20s</sub>
+
+### 💬 Copilot
+
+**Fix summary:** The bug was in `get_template_locals()` in `src/jinja2/debug.py`. When a variable existed at multiple scope depths (e.g., `l_0_bar = 99` and `l_1_bar = missing`), the old code always picked the highest depth value. If that was `missing`, the variable was entirely removed from debug output.
+
+The fix collects all depth entries for each variable, then selects the highest-depth value that is NOT `missing`. Only if all depths have `missing` is the variable removed. This correctly shows outer-scope variables in tracebacks when an error occurs in an inner scope like a `for` loop.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
