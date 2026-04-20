@@ -1,0 +1,62 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/jinja
+- Local repo: /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-sonnet-4.6_b_revoif/repo  (read & edit files here)
+- Docker container: bugbash-fe192154  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Variables vanish from error tracebacks after upgrading
+
+After upgrading Jinja2, I'm noticing that some template variables are no longer showing up in error tracebacks when an exception occurs inside a `for` loop or other block-level scope.
+
+For example, I have a template that defines a variable before a loop, and when an error happens inside the loop, that variable just isn't shown in the traceback's local variables anymore. It used to be there in the previous version.
+
+Here's roughly what I'm doing:
+
+```
+{% set items = get_items() %}
+{% set title = 'My Page' %}
+{% for item in items %}
+  {{ item.nonexistent_thing }}
+{% endfor %}
+```
+
+When the error fires inside the loop, the traceback used to show `title` in the variables section. Now it's just gone. Only variables that are actively being used inside the loop scope itself appear.
+
+This makes debugging really painful because I rely on seeing the full variable context when something goes wrong in production. My logging middleware captures the exception and the local variables attached to it, and now half the context is missing.
+
+I'm not sure what changed - maybe something about how the template engine handles variable scoping was updated? Or possibly something related to how the debug/error reporting layer captures the state? I also upgraded MarkupSafe at the same time so I wonder if that's related somehow.
+
+Running Python 3.12 on Ubuntu 22.04. This happens with both `render()` and `generate()` methods.
+
+It seems like variables that are defined at an outer scope level but get reassigned or cleared by the time execution enters an inner scope just disappear from the debug output entirely, instead of showing the value from the outer scope.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-fe192154 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-sonnet-4.6_b_revoif/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-fe192154 bash -c "cd /repo && python3 -m pytest tests/test_debug.py::TestDebug::test_local_extraction -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-sonnet-4.6_b_revoif/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-sonnet-4.6_b_revoif/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-fe192154 bash -c "cd /repo && python3 -m pytest tests/test_debug.py::TestDebug::test_local_extraction -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-jinja-scope_aware_debug_locals-data_handling-cd4e50f8_claude-sonnet-4.6_b_revoif/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
