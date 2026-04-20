@@ -188,8 +188,9 @@ def get_template_locals(real_locals: t.Mapping[str, t.Any]) -> dict[str, t.Any]:
     # Might be in a derived context that only sets local variables
     # rather than pushing a context. Local variables follow the scheme
     # l_depth_name. Find the highest-depth local that has a value for
-    # each name.
-    local_overrides: dict[str, tuple[int, t.Any]] = {}
+    # each name. A value of ``missing`` means the variable was not set
+    # at that depth, so fall back to lower depths that have a real value.
+    local_overrides: dict[str, dict[int, t.Any]] = {}
 
     for name, value in real_locals.items():
         if not name.startswith("l_"):
@@ -197,21 +198,27 @@ def get_template_locals(real_locals: t.Mapping[str, t.Any]) -> dict[str, t.Any]:
             continue
 
         try:
-            _, depth_str, name = name.split("_", 2)
+            _, depth_str, var_name = name.split("_", 2)
             depth = int(depth_str)
         except ValueError:
             continue
 
-        cur_depth = local_overrides.get(name, (-1,))[0]
+        local_overrides.setdefault(var_name, {})[depth] = value
 
-        if cur_depth < depth:
-            local_overrides[name] = (depth, value)
+    # Modify the context with any derived context. For each variable,
+    # use the highest-depth non-missing value. If all depths are
+    # missing, remove the variable from the output.
+    for var_name, depth_map in local_overrides.items():
+        value = missing
 
-    # Modify the context with any derived context.
-    for name, (_, value) in local_overrides.items():
+        for depth in sorted(depth_map.keys(), reverse=True):
+            if depth_map[depth] is not missing:
+                value = depth_map[depth]
+                break
+
         if value is missing:
-            data.pop(name, None)
+            data.pop(var_name, None)
         else:
-            data[name] = value
+            data[var_name] = value
 
     return data
